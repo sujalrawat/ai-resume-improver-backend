@@ -1,0 +1,20 @@
+import 'dotenv/config';
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import { analyzeRoutes } from './routes/analyzeRoutes.js';
+import { bulletRoutes } from './routes/bulletRoutes.js';
+import { summaryRoutes } from './routes/summaryRoutes.js';
+import { errorHandler, notFound } from './middleware/errorHandler.js';
+
+export const app = express();
+app.disable('x-powered-by');
+app.use(helmet());
+app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173' }));
+app.use(express.json({ limit: '256kb' }));
+app.get('/api/health', (_req, res) => res.json({ success: true, data: { status: 'ok' } }));
+app.use('/api/analyze', analyzeRoutes);
+app.use('/api/improve-bullet', bulletRoutes);
+app.use('/api/improve-summary', summaryRoutes);
+app.use(notFound);
+app.use(errorHandler);
